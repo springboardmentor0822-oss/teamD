@@ -1,0 +1,186 @@
+/* Main Container */
+.landing-container {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f1f5f9;
+}
+
+/* Header */
+.landing-header {
+  background: linear-gradient(90deg, #0f172a, #1e3a8a);
+  padding: 18px 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Logo */
+.logo-image {
+  width: 60px;     /* Reduced size */
+  height: 60px;
+  object-fit: contain;
+}
+
+.logo-text {
+  color: #ffffff !important;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  transition: 0.3s ease;
+}
+
+.logo-text:hover {
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+/* Navigation Buttons */
+.nav-buttons {
+  display: flex;
+  gap: 15px;
+}
+
+.nav-btn {
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s ease;
+  border: 2px solid #ffffff;
+  background: transparent;
+  color: #ffffff;
+}
+
+.nav-btn:hover {
+  background-color: #ffffff;
+  color: #1e3a8a;
+}
+
+/* Hero Section */
+.hero-section {
+  text-align: center;
+  padding: 100px 20px;
+  background: linear-gradient(to right, #1e3a8a, #3b82f6);
+  color: white;
+}
+
+.hero-section h1 {
+  font-size: 48px;
+  margin-bottom: 20px;
+}
+
+.hero-section p {
+  font-size: 18px;
+  max-width: 700px;
+  margin: auto;
+  margin-bottom: 30px;
+  line-height: 1.6;
+}
+
+/* Get Started Button */
+.get-started-btn {
+  padding: 14px 34px;   /* Increased size */
+  font-size: 18px;      /* Bigger text */
+  border-radius: 8px;
+  border: 2px solid #ffffff;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+
+.get-started-btn:hover {
+  background-color: #ffffff;
+  color: #1e3a8a;
+  transform: scale(1.05);
+}
+
+/* Highlights Section */
+.highlights-section {
+  padding: 80px 50px;
+  text-align: center;
+}
+
+.highlights-section h2 {
+  font-size: 38px;
+  margin-bottom: 50px;
+  color: #1e3a8a;
+  font-weight: 700;
+}
+
+/* Cards Container */
+.highlights-container {
+  display: flex;
+  justify-content: center;
+  gap: 25px;        /* Reduced gap */
+  flex-wrap: nowrap; /* Force single row */
+}
+
+/* Highlight Cards */
+.highlight-card {
+  background: #ffffff;
+  padding: 35px;     /* Slightly reduced */
+  width: 260px;      /* Reduced so 4 fit in one row */
+  min-height: 200px;
+  border-radius: 12px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+/* Hover Effect */
+.highlight-card:hover {
+  transform: scale(1.08);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.18);
+  background-color: #e6f4ff;   /* Very light sky blue */
+}
+
+/* Card Heading */
+.highlight-card h3 {
+  font-size: 20px;
+  margin-bottom: 15px;
+  color: #1e3a8a;
+  font-weight: 600;
+}
+
+/* Card Paragraph */
+.highlight-card p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+/* Footer */
+.landing-footer {
+  background: linear-gradient(
+    90deg,
+    #0f172a,
+    #1e3a8a,
+    #3b82f6
+  );
+  padding: 40px 20px;
+  text-align: center;
+  margin-top: 50px;
+  color: #ffffff;
+}
+
+.footer-content h3 {
+  font-size: 24px;
+  margin-bottom: 12px;
+  letter-spacing: 2px;
+}
+
+.footer-content p {
+  font-size: 14px;
+  max-width: 600px;
+  margin: 10px auto;
+  line-height: 1.6;
+  opacity: 0.9;
+}
+
+.footer-copy {
+  margin-top: 15px;
+  font-size: 13px;
+  opacity: 0.8;
+}
