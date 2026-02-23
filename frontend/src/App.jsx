@@ -1,11 +1,9 @@
 import React from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import LandingPage from "./components/Landing/LandingPage";
-import CitizenLogin from "./components/Auth/CitizenLogin";
-import OfficialLogin from "./components/Auth/OfficialLogin";
-import CitizenRegister from "./components/Auth/CitizenRegister";
-import OfficialRegister from "./components/Auth/OfficialRegister";
+import Login from "./components/Auth/Login";
+import Register from "./components/Auth/Register";
 import Dashboard from "./components/Dashboard/Dashboard";
 import PetitionList from "./pages/PetitionList";
 import CreatePetition from "./pages/CreatePetition";
@@ -21,12 +19,8 @@ function App() {
         <Route path="/" element={<LandingPage />} />
         
         {/* Authentication Pages */}
-        <Route path="/login" element={<Navigate to="/login/citizen" replace />} />
-        <Route path="/register" element={<Navigate to="/register/citizen" replace />} />
-        <Route path="/login/citizen" element={<CitizenLogin />} />
-        <Route path="/login/official" element={<OfficialLogin />} />
-        <Route path="/register/citizen" element={<CitizenRegister />} />
-        <Route path="/register/official" element={<OfficialRegister />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
         
         {/* Dashboard layout with nested pages */}
         <Route element={<Dashboard />}>

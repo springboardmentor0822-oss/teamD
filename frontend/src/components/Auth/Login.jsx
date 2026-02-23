@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Auth.css";
 
+const backendURL = "http://localhost:5000";
+
 const Login = () => {
   const navigate = useNavigate();
 
@@ -17,6 +19,7 @@ const Login = () => {
 
   const [errors, setErrors] = useState({});
   const [otpSent, setOtpSent] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -47,36 +50,134 @@ const Login = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSendOtp = () => {
+  // ================= SEND OTP (Backend Connected) =================
+  const handleSendOtp = async () => {
     if (!/^[6-9]\d{9}$/.test(formData.phone)) {
       setErrors({ phone: "Enter valid mobile number" });
       return;
     }
-    alert("OTP sent (demo OTP: 123456)");
-    setOtpSent(true);
-    setErrors({});
+
+    try {
+      setLoading(true);
+      setErrors({});
+
+      const response = await fetch(
+        `${backendURL}/api/auth/login/otp/send`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            phoneNumber: formData.phone,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErrors({ phone: data.message || "Failed to send OTP" });
+        return;
+      }
+
+      setOtpSent(true);
+      alert("OTP sent successfully: "+data.otp);
+    } catch (error) {
+      console.error("OTP Send Error:", error);
+      alert("Server error while sending OTP");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleSubmit = (e) => {
+  // ================= LOGIN SUBMIT =================
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!validate()) return;
 
-    if (loginMethod === "otp" && formData.otp !== "123456") {
-      setErrors({ otp: "Invalid OTP" });
-      return;
+    try {
+      setLoading(true);
+      setErrors({});
+
+      // ================= EMAIL LOGIN =================
+      if (loginMethod === "email") {
+        const response = await fetch(
+          `${backendURL}/api/auth/login/email`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              email: formData.email,
+              password: formData.password,
+            }),
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          alert(data.message || "Login failed");
+          return;
+        }
+
+        localStorage.setItem("token", data.token);
+        localStorage.setItem(
+          "user",
+          JSON.stringify({
+            fullName: data.user?.fullName || "User",
+            role: data.user?.role || selectedRole,
+          })
+        );
+
+        alert("Login successful");
+        navigate("/dashboard");
+      }
+
+      // ================= OTP VERIFY =================
+      if (loginMethod === "otp") {
+        const response = await fetch(
+          `${backendURL}/api/auth/login/otp/verify`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              phoneNumber: formData.phone,
+              otp: formData.otp,
+            }),
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          setErrors({ otp: data.message || "Invalid OTP" });
+          return;
+        }
+
+        localStorage.setItem("token", data.token);
+        localStorage.setItem(
+          "user",
+          JSON.stringify({
+            fullName: data.user?.fullName || "User",
+            role: data.user?.role || selectedRole,
+          })
+        );
+
+        alert("OTP Login successful");
+        navigate("/dashboard");
+      }
+    } catch (error) {
+      console.error("Login Error:", error);
+      alert("Something went wrong. Try again.");
+    } finally {
+      setLoading(false);
     }
-
-    console.log("Login successful:", {
-      role: selectedRole,
-      method: loginMethod,
-      data: formData,
-    });
-
-    alert(`Logged in as ${selectedRole}`);
-
-    // ✅ Proper Redirect
-    navigate("/dashboard");
   };
 
   return (
@@ -151,6 +252,7 @@ const Login = () => {
                 }`}
                 onClick={() => {
                   setLoginMethod("otp");
+                  setOtpSent(false);
                   setErrors({});
                 }}
               >
@@ -203,8 +305,9 @@ const Login = () => {
                       type="button"
                       className="auth-btn"
                       onClick={handleSendOtp}
+                      disabled={loading}
                     >
-                      Send OTP
+                      {loading ? "Sending..." : "Send OTP"}
                     </button>
                   ) : (
                     <>
@@ -224,8 +327,12 @@ const Login = () => {
               )}
 
               {(loginMethod === "email" || otpSent) && (
-                <button type="submit" className="auth-btn">
-                  Login as {selectedRole}
+                <button
+                  type="submit"
+                  className="auth-btn"
+                  disabled={loading}
+                >
+                  {loading ? "Processing..." : `Login as ${selectedRole}`}
                 </button>
               )}
             </form>

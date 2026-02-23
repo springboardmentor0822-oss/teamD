@@ -8,7 +8,6 @@ import {
   FaPlus,
 } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
-import { getAuthUser } from "../utils/auth";
 
 function DashboardHome() {
   const navigate = useNavigate();
@@ -29,17 +28,11 @@ function DashboardHome() {
 
   if (!user) return null;
 
-  const auth = getAuthUser();
-  const fullName =
-    (auth && auth.fullName && auth.fullName.trim())
-      ? auth.fullName.trim()
-      : `${user.firstName} ${user.lastName}`.trim();
-
   return (
     <>
       <div className="welcome-banner">
         <div className="welcome-content">
-          <h1>Welcome back, {fullName}!</h1>
+          <h1>Welcome back, {user.firstName}!</h1>
           <p>
             Submit petitions, track civic issues, participate in polls, and
             stay engaged with your city governance.
@@ -117,3 +110,4 @@ function DashboardHome() {
 }
 
 export default DashboardHome;
+

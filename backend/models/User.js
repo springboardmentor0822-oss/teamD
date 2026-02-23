@@ -7,7 +7,8 @@ const userSchema = new mongoose.Schema({
     },
     phoneNumber: {
         type: String,
-        required: true
+        required: true,
+        unique: true   // Prevent duplicate phone numbers
     },
     email: {
         type: String,
@@ -23,14 +24,23 @@ const userSchema = new mongoose.Schema({
         enum: ['citizen', 'public_official'],
         required: true
     },
-    location: {                 // ✅ NEW FIELD ADDED
+    location: {                 
         type: String,
         required: true
     },
+
+    // 🔹 OTP Fields
     otp: {
         type: String
+    },
+    otpExpiry: {
+        type: Date
+    },
+    otpVerified: {
+        type: Boolean,
+        default: false
     }
+
 }, { timestamps: true });
 
 module.exports = mongoose.model('User', userSchema);
-

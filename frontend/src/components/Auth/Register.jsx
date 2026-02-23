@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Auth.css";
 
+const backendURL = "http://localhost:5000";
+
 const Register = () => {
   const navigate = useNavigate();
 
@@ -16,7 +18,6 @@ const Register = () => {
   });
 
   const [errors, setErrors] = useState({});
-
 
   // Handle input change
   const handleChange = (e) => {
@@ -49,28 +50,59 @@ const Register = () => {
     if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = "Passwords do not match";
     }
-    if (!formData.location.trim()) {
-  newErrors.location = "Location is required";
-}
 
+    if (!formData.location.trim()) {
+      newErrors.location = "Location is required";
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  // ✅ UPDATED SUBMIT LOGIC
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (validate()) {
-      console.log("Registered User:", formData);
+    if (!validate()) return;
+
+    try {
+      const response = await fetch(
+        `${backendURL}/api/auth/register`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            fullName: formData.fullName,
+            phoneNumber: formData.phone,
+            email: formData.email,
+            password: formData.password,
+            location: formData.location,
+            role: formData.role,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message || "Registration failed");
+        return;
+      }
+
       alert("Registration Successful!");
+
+      // Redirect to login page
       navigate("/");
+    } catch (error) {
+      console.error("Registration error:", error);
+      alert("Something went wrong. Try again.");
     }
   };
 
   return (
     <div className="auth-container">
-      {/* LEFT PANEL */}
       <div className="auth-left">
         <h1>CIVIX</h1>
 
@@ -85,13 +117,11 @@ const Register = () => {
         </ul>
       </div>
 
-      {/* RIGHT PANEL */}
       <div className="auth-right">
         <div className="auth-card">
           <h2>Create Account</h2>
 
           <form onSubmit={handleSubmit}>
-            {/* Full Name */}
             <div className="input-group">
               <input
                 type="text"
@@ -103,7 +133,6 @@ const Register = () => {
               {errors.fullName && <small>{errors.fullName}</small>}
             </div>
 
-            {/* Phone */}
             <div className="input-group">
               <input
                 type="tel"
@@ -115,7 +144,6 @@ const Register = () => {
               {errors.phone && <small>{errors.phone}</small>}
             </div>
 
-            {/* Email */}
             <div className="input-group">
               <input
                 type="email"
@@ -127,7 +155,6 @@ const Register = () => {
               {errors.email && <small>{errors.email}</small>}
             </div>
 
-            {/* Password */}
             <div className="input-group">
               <input
                 type="password"
@@ -139,7 +166,6 @@ const Register = () => {
               {errors.password && <small>{errors.password}</small>}
             </div>
 
-            {/* Confirm Password */}
             <div className="input-group">
               <input
                 type="password"
@@ -152,20 +178,18 @@ const Register = () => {
                 <small>{errors.confirmPassword}</small>
               )}
             </div>
-            {/* Location */}
-<div className="input-group">
-  <input
-    type="text"
-    name="location"
-    placeholder="Enter Your Location"
-    value={formData.location}
-    onChange={handleChange}
-  />
-  {errors.location && <small>{errors.location}</small>}
-</div>
 
+            <div className="input-group">
+              <input
+                type="text"
+                name="location"
+                placeholder="Enter Your Location"
+                value={formData.location}
+                onChange={handleChange}
+              />
+              {errors.location && <small>{errors.location}</small>}
+            </div>
 
-            {/* Role */}
             <p className="role-label">I am registering as:</p>
 
             <div className="role-toggle">
