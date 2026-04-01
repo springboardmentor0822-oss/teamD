@@ -1,16 +1,17 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/petition.css";
-import { addPetition, CATEGORIES } from "../data/dummyPetitions";
+
+const CATEGORIES = [
+  "Environment",
+  "Education",
+  "Healthcare",
+  "Infrastructure",
+  "Public Safety",
+];
 
 function CreatePetition() {
   const navigate = useNavigate();
-  const currentUser =
-    JSON.parse(localStorage.getItem("user")) || {
-      firstName: "Shivani",
-      lastName: "Bande",
-    };
-  const createdBy = `${currentUser.firstName} ${currentUser.lastName}`;
 
   const [form, setForm] = useState({
     title: "",
@@ -19,6 +20,7 @@ function CreatePetition() {
     goal: "",
     description: "",
   });
+
   const [errors, setErrors] = useState({});
 
   const handleChange = (e) => {
@@ -34,24 +36,56 @@ function CreatePetition() {
     if (!String(form.goal).trim() || Number(form.goal) <= 0)
       e.goal = "Enter a valid signature goal";
     if (!form.description.trim()) e.description = "Description is required";
+
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  // ✅ NEW BACKEND CONNECTED HANDLE SUBMIT
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
-    addPetition({
-      title: form.title.trim(),
-      category: form.category,
-      location: form.location.trim(),
-      goal: Number(form.goal),
-      signatures: 0,
-      description: form.description.trim(),
-      status: "Active",
-      createdBy,
-    });
-    navigate("/petitions");
+
+    try {
+      const user = JSON.parse(localStorage.getItem("user"));
+      const creator_id = user?._id;
+
+      if (!creator_id) {
+        alert("User not logged in");
+        return;
+      }
+
+      const response = await fetch(
+        "http://localhost:5000/api/petitions",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+  creator_id,
+  title: form.title.trim(),
+  description: form.description.trim(),
+  category: form.category,
+  location: form.location.trim(),
+  goal: Number(form.goal), // Add this line
+}),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message || "Error creating petition");
+        return;
+      }
+      
+alert("Petition created successfully!");
+navigate("/dashboard/petitions");
+    } catch (error) {
+      console.error(error);
+      alert("Server error");
+    }
   };
 
   return (
@@ -157,9 +191,13 @@ function CreatePetition() {
         </div>
 
         <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-          <button className="btn btn-outline" type="button" onClick={() => navigate("/petitions")}>
-            Cancel
-          </button>
+          <button
+  className="btn btn-outline"
+  type="button"
+  onClick={() => navigate("/dashboard/petitions")} // include /dashboard
+>
+  Cancel
+</button>
           <button className="btn btn-primary" type="submit">
             Create Petition
           </button>
@@ -170,4 +208,3 @@ function CreatePetition() {
 }
 
 export default CreatePetition;
-

@@ -1,0 +1,224 @@
+/* Container */
+.petition-container {
+  padding: 20px;
+  background-color: #f5f6fa;
+  min-height: 100vh;
+  font-family: "Segoe UI", sans-serif;
+}
+
+/* Filters */
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.filters input,
+.filters select {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  outline: none;
+}
+
+.filters input:focus,
+.filters select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 5px rgba(59, 130, 246, 0.3);
+}
+
+/* ✅ GRID: EXACTLY 3 CARDS PER ROW */
+.petition-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* 🔥 fixed 3 cards */
+  gap: 20px;
+}
+
+/* Responsive (important for laptop/mobile) */
+@media (max-width: 1024px) {
+  .petition-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .petition-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Card */
+.petition-card {
+  background-color: #fff;
+  border: 2px solid #3b82f6;
+  border-radius: 10px;
+  padding: 20px;
+
+  display: flex;
+  flex-direction: column; /* ✅ ensures vertical stacking */
+  gap: 10px;              /* ✅ spacing between sections */
+
+  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.petition-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 12px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.petition-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.petition-card h3 {
+  font-size: 18px;
+  color: #1e40af;
+  margin: 0;
+}
+
+/* Status */
+.status-badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.status-active {
+  background-color: #3b82f6;
+}
+
+.status-under-review {
+  background-color: #f59e0b;
+}
+
+.status-closed {
+  background-color: #6b7280;
+}
+
+/* Description */
+.petition-description {
+  color: #4b5563;
+  font-size: 14px;
+  margin: 10px 0;
+}
+
+/* Signature bar */
+.signature-bar {
+  background-color: #e5e7eb;
+  border-radius: 6px;
+  overflow: hidden;
+  height: 8px;
+  margin-bottom: 5px;
+}
+
+.signature-fill {
+  height: 100%;
+  background-color: #3b82f6;
+  transition: width 0.3s ease;
+}
+
+.signature-text {
+  font-size: 12px;
+  color: #374151;
+  margin-bottom: 10px;
+}
+
+/* Buttons */
+.petition-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.petition-buttons button {
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  border: none;
+  cursor: pointer;
+}
+
+.petition-buttons button:disabled {
+  background-color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.petition-buttons button:not(:disabled) {
+  background-color: #3b82f6;
+  color: #fff;
+}
+
+/* Response button */
+.response-btn {
+  background: #2563EB;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.response-btn:hover {
+  background: #1e40af;
+}
+
+/* Response box */
+.response-box {
+  width: 100%;              /* ✅ full width inside card */
+  margin-top: 10px;
+  padding: 12px;
+
+  background-color: #f8fafc;
+  border-left: 4px solid #2563eb;
+  border-radius: 8px;
+
+  box-sizing: border-box;   /* ✅ prevents overflow */
+}
+
+.response-box p {
+  margin: 5px 0;
+  color: #1e3a8a;
+}
+
+.no-response {
+  color: #6b7280;
+  font-style: italic;
+}
+
+.response-box small {
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* ✅ APPROVED (Green - clear readable) */
+.status-approved {
+  background-color: #22c55e;   /* green */
+  color: #ffffff;              /* white text */
+  font-weight: 600;
+}
+
+/* ✅ REJECTED (Red - strong contrast) */
+.status-rejected {
+  background-color: #ef4444;   /* red */
+  color: #ffffff;              /* white text */
+  font-weight: 600;
+}
+

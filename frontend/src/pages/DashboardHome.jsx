@@ -38,9 +38,12 @@ function DashboardHome() {
             stay engaged with your city governance.
           </p>
 
-          <button className="submit-btn" onClick={() => navigate("/petitions/new")}>
-            <FaPlus /> Create New Petition
-          </button>
+         <button
+  className="submit-btn"
+  onClick={() => navigate("/dashboard/petitions/new")}
+>
+  <FaPlus /> Create New Petition
+</button>
         </div>
       </div>
 

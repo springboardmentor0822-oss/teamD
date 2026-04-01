@@ -1,0 +1,18 @@
+button{
+padding:8px 16px;
+margin-right:6px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+font-size:14px;
+font-weight:500;
+background:#2563eb;   /* good blue */
+color:white;
+transition:0.3s;
+}
+
+/* Hover effect */
+
+button:hover{
+background:#1d4ed8;   /* darker blue */
+}

@@ -13,6 +13,7 @@ export const DEFAULT_PETITIONS = [
     goal: 100,
     status: "Active",
     createdBy: "Shivani Bande",
+    createdAt: "2026-01-15T09:00:00.000Z",
   },
   {
     id: 2,
@@ -25,6 +26,7 @@ export const DEFAULT_PETITIONS = [
     goal: 200,
     status: "Under Review",
     createdBy: "Civix Citizen",
+    createdAt: "2026-01-20T10:30:00.000Z",
   },
   {
     id: 3,
@@ -37,6 +39,7 @@ export const DEFAULT_PETITIONS = [
     goal: 150,
     status: "Active",
     createdBy: "Sri",
+    createdAt: "2026-01-28T12:00:00.000Z",
   },
   {
     id: 4,
@@ -49,6 +52,7 @@ export const DEFAULT_PETITIONS = [
     goal: 150,
     status: "Closed",
     createdBy: "Civix Citizen",
+    createdAt: "2026-02-02T08:15:00.000Z",
   },
 ];
 
@@ -76,7 +80,7 @@ export function savePetitions(petitions) {
 export function addPetition(petition) {
   const petitions = loadPetitions();
   const nextId = petitions.length ? Math.max(...petitions.map((p) => p.id)) + 1 : 1;
-  const withId = { ...petition, id: nextId };
+  const withId = { ...petition, id: nextId, createdAt: new Date().toISOString() };
   petitions.unshift(withId);
   savePetitions(petitions);
   return withId;
@@ -95,6 +99,17 @@ export function updatePetition(updated) {
     savePetitions(petitions);
   }
   return petitions[idx];
+}
+
+export function deletePetition(id) {
+  const petitions = loadPetitions();
+  const idx = petitions.findIndex((p) => p.id === id);
+  if (idx !== -1) {
+    petitions.splice(idx, 1);
+    savePetitions(petitions);
+    return true;
+  }
+  return false;
 }
 
 export function getUserSignedIds(userFullName = "Guest") {

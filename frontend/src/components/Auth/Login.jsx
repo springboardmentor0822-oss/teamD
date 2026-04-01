@@ -7,399 +7,364 @@ const backendURL = "http://localhost:5000";
 const Login = () => {
   const navigate = useNavigate();
 
-  const [selectedRole, setSelectedRole] = useState(null);
-  const [loginMethod, setLoginMethod] = useState("email");
-
   const [formData, setFormData] = useState({
     email: "",
     password: "",
-    phone: "",
-    otp: "",
+    role: "citizen",
   });
 
-  const [errors, setErrors] = useState({});
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotMode, setForgotMode] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [resetData, setResetData] = useState({
+    token: "",
+    newPassword: "",
+    confirmPassword: ""
+  });
 
-  // ===== Forgot Password States =====
-  const [showForgot, setShowForgot] = useState(false);
-  const [fpEmail, setFpEmail] = useState("");
-  const [fpTokenSent, setFpTokenSent] = useState(false);
-  const [fpToken, setFpToken] = useState("");
-  const [fpNewPassword, setFpNewPassword] = useState("");
-  const [fpMessage, setFpMessage] = useState("");
+  const [message, setMessage] = useState({ text: "", type: "" });
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const validate = () => {
-    let newErrors = {};
-
-    if (loginMethod === "email") {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-        newErrors.email = "Enter a valid email address";
-      }
-      if (formData.password.length < 6) {
-        newErrors.password = "Password must be at least 6 characters";
-      }
-    }
-
-    if (loginMethod === "otp") {
-      if (!/^[6-9]\d{9}$/.test(formData.phone)) {
-        newErrors.phone = "Enter valid 10-digit mobile number";
-      }
-      if (otpSent && formData.otp.length !== 6) {
-        newErrors.otp = "OTP must be 6 digits";
-      }
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+  const handleForgotChange = (e) => {
+    setForgotEmail(e.target.value);
   };
 
-  // ================= SEND OTP =================
-  const handleSendOtp = async () => {
-    if (!/^[6-9]\d{9}$/.test(formData.phone)) {
-      setErrors({ phone: "Enter valid mobile number" });
+  const handleResetChange = (e) => {
+    setResetData({ ...resetData, [e.target.name]: e.target.value });
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setMessage({ text: "", type: "" });
+
+    try {
+      const res = await fetch(`${backendURL}/api/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+          role: formData.role,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setMessage({ text: data.message || "Login failed", type: "error" });
+        return;
+      }
+
+      setMessage({
+        text: `Welcome ${data.user.email} to CIVIX!`,
+        type: "success",
+      });
+
+      // Store login info
+      localStorage.setItem("token", data.token);
+localStorage.setItem("role", data.role);
+localStorage.setItem("user", JSON.stringify(data.user));
+
+      // ⭐ Redirect based on role
+      if (data.role === "official") {
+  navigate("/official-dashboard");
+} else if (data.role === "citizen") {
+  navigate("/dashboard");
+} else if (data.role === "admin") {
+  navigate("/admin/dashboard");
+} else {
+  navigate("/dashboard");
+}
+
+    } catch (err) {
+      console.error(err);
+      setMessage({ text: "Login failed. Try again.", type: "error" });
+    }
+  };
+
+  const handleForgotPassword = async (e) => {
+    e.preventDefault();
+    setMessage({ text: "", type: "" });
+
+    if (!forgotEmail) {
+      setMessage({ text: "Enter your email", type: "error" });
       return;
     }
 
     try {
-      setLoading(true);
-      setErrors({});
+      const res = await fetch(`${backendURL}/api/auth/forgot-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email: forgotEmail }),
+      });
 
-      const response = await fetch(
-        `${backendURL}/api/auth/login/otp/send`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phoneNumber: formData.phone }),
-        }
-      );
+      const data = await res.json();
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        setErrors({ phone: data.message || "Failed to send OTP" });
+      if (!res.ok) {
+        setMessage({
+          text: data.message || "Send reset token failed",
+          type: "error",
+        });
         return;
       }
 
+      setMessage({
+        text: `Reset token sent to your email!`,
+        type: "success",
+      });
       setOtpSent(true);
-      alert("OTP sent successfully: " + data.otp);
-    } catch {
-      alert("Server error while sending OTP");
-    } finally {
-      setLoading(false);
+
+    } catch (err) {
+      console.error(err);
+      setMessage({ text: "Something went wrong", type: "error" });
     }
   };
 
-  // ================= LOGIN =================
-  const handleSubmit = async (e) => {
+  const handleResetPassword = async (e) => {
     e.preventDefault();
-    if (!validate()) return;
+    setMessage({ text: "", type: "" });
 
-    try {
-      setLoading(true);
-      setErrors({});
-
-      if (loginMethod === "email") {
-        const response = await fetch(
-          `${backendURL}/api/auth/login/email`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: formData.email,
-              password: formData.password,
-            }),
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          alert(data.message || "Login failed");
-          return;
-        }
-
-        localStorage.setItem("token", data.token);
-        localStorage.setItem(
-          "user",
-          JSON.stringify({
-            fullName: data.user?.fullName || "User",
-            role: data.user?.role || selectedRole,
-          })
-        );
-
-        alert("Login successful");
-        navigate("/dashboard");
-      }
-
-      if (loginMethod === "otp") {
-        const response = await fetch(
-          `${backendURL}/api/auth/login/otp/verify`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              phoneNumber: formData.phone,
-              otp: formData.otp,
-            }),
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          setErrors({ otp: data.message || "Invalid OTP" });
-          return;
-        }
-
-        localStorage.setItem("token", data.token);
-        localStorage.setItem(
-          "user",
-          JSON.stringify({
-            fullName: data.user?.fullName || "User",
-            role: data.user?.role || selectedRole,
-          })
-        );
-
-        alert("OTP Login successful");
-        navigate("/dashboard");
-      }
-    } catch {
-      alert("Something went wrong. Try again.");
-    } finally {
-      setLoading(false);
+    if (resetData.newPassword !== resetData.confirmPassword) {
+      setMessage({ text: "Passwords do not match", type: "error" });
+      return;
     }
-  };
 
-  // ================= FORGOT PASSWORD =================
-  const handleSendToken = async () => {
     try {
-      const response = await fetch(
-        `${backendURL}/api/auth/forgot-password`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: fpEmail }),
-        }
-      );
+      const res = await fetch(`${backendURL}/api/auth/reset-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: forgotEmail,
+          token: resetData.token,
+          newPassword: resetData.newPassword
+        }),
+      });
 
-      const data = await response.json();
+      const data = await res.json();
 
-      if (!response.ok) {
-        setFpMessage(data.message);
+      if (!res.ok) {
+        setMessage({ text: data.message || "Failed to reset password", type: "error" });
         return;
       }
 
-      alert("Reset Token: " + data.resetToken);
-      setFpTokenSent(true);
-      setFpMessage("Token sent successfully");
-    } catch {
-      setFpMessage("Server error");
-    }
-  };
+      setMessage({ text: "Password reset successfully! Please login.", type: "success" });
+      
+      // Reset flow and go back to login after short delay
+      setTimeout(() => {
+        setForgotMode(false);
+        setOtpSent(false);
+        setForgotEmail("");
+        setResetData({ token: "", newPassword: "", confirmPassword: "" });
+        setMessage({ text: "", type: "" });
+      }, 3000);
 
-  const handleResetPassword = async () => {
-    try {
-      const response = await fetch(
-        `${backendURL}/api/auth/reset-password`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: fpEmail,
-            token: fpToken,
-            newPassword: fpNewPassword,
-          }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        setFpMessage(data.message);
-        return;
-      }
-
-      setFpMessage("Password reset successful! Now login.");
-      setShowForgot(false);
-      setFpTokenSent(false);
-    } catch {
-      setFpMessage("Server error");
+    } catch (err) {
+      console.error(err);
+      setMessage({ text: "Something went wrong", type: "error" });
     }
   };
 
   return (
     <div className="auth-container">
-      {/* ================= LEFT SIDE ================= */}
       <div className="auth-left">
         <h1>CIVIX</h1>
-        <p>
-          A digital platform for civic participation, transparency,
-          and public governance.
+        <p className="tagline">
+          Your voice matters. Participate in civic actions.
         </p>
-
-        <div className="features">
-          <p>✔ Raise & sign petitions</p>
-          <p>✔ Participate in public polls</p>
-          <p>✔ Transparent governance</p>
-        </div>
+        <ul className="left-points">
+          <li>✔ Raise and support public petitions</li>
+          <li>✔ Vote in transparent civic polls</li>
+          <li>✔ Track governance decisions</li>
+        </ul>
       </div>
 
-      {/* ================= RIGHT SIDE ================= */}
       <div className="auth-right">
-        {!selectedRole ? (
-          <div className="role-card">
-            <h2>Select Your Role</h2>
-            <p className="role-subtitle">
-              Choose how you want to use CIVIX
-            </p>
+        <div className="auth-card">
 
-            <div className="role-options">
-              <div
-                className="role-box citizen"
-                onClick={() => setSelectedRole("citizen")}
-              >
-                <h3>Citizen</h3>
-                <p>Raise petitions, vote in polls</p>
-              </div>
+          {!forgotMode ? (
+            <>
+              <h2>Login</h2>
 
-              <div
-                className="role-box official"
-                onClick={() => setSelectedRole("official")}
-              >
-                <h3>Public Official</h3>
-                <p>Review petitions, publish reports</p>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="auth-card">
-            {!showForgot ? (
-              <>
-                <h2>
-                  {selectedRole === "citizen"
-                    ? "Citizen Login"
-                    : "Official Login"}
-                </h2>
+              <form onSubmit={handleLogin}>
 
-                <form onSubmit={handleSubmit}>
+                <div className="input-group">
+                  <input
+                    type="email"
+                    name="email"
+                    placeholder="Email Address"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="input-group">
+                  <input
+                    type="password"
+                    name="password"
+                    placeholder="Password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <p className="role-label">Select Role:</p>
+
+                <div className="role-toggle">
+                  <button
+                    type="button"
+                    className={`role-btn ${
+                      formData.role === "citizen" ? "active" : ""
+                    }`}
+                    onClick={() =>
+                      setFormData({ ...formData, role: "citizen" })
+                    }
+                  >
+                    Citizen
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`role-btn ${
+                      formData.role === "official" ? "active" : ""
+                    }`}
+                    onClick={() =>
+                      setFormData({ ...formData, role: "official" })
+                    }
+                  >
+                    Official
+                  </button>
+                </div>
+
+                <div className="forgot-link">
+                  <span onClick={() => setForgotMode(true)}>
+                    Forgot Password?
+                  </span>
+                </div>
+
+                <button type="submit" className="auth-btn">
+                  Login
+                </button>
+
+                <p className="switch-auth">
+  Don’t have an account?{" "}
+  <span onClick={() => navigate("/register")}>
+    Sign Up
+  </span>
+</p>
+
+              </form>
+
+              {message.text && (
+                <p className={message.type === "success" ? "success" : "error"}>
+                  {message.text}
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <h2>Forgot Password</h2>
+
+              {!otpSent ? (
+                <form onSubmit={handleForgotPassword}>
                   <div className="input-group">
                     <input
                       type="email"
-                      name="email"
-                      placeholder="Email Address"
-                      value={formData.email}
-                      onChange={handleChange}
+                      placeholder="Enter your registered email"
+                      value={forgotEmail}
+                      onChange={handleForgotChange}
+                      required
                     />
                   </div>
-                  {errors.email && <small>{errors.email}</small>}
 
+                  <button type="submit" className="auth-btn">
+                    Send Reset Token
+                  </button>
+
+                  <p
+                    style={{
+                      marginTop: "10px",
+                      cursor: "pointer",
+                      color: "#2563eb",
+                    }}
+                    onClick={() => {
+                      setForgotMode(false);
+                      setMessage({ text: "", type: "" });
+                    }}
+                  >
+                    Back to Login
+                  </p>
+                </form>
+              ) : (
+                <form onSubmit={handleResetPassword}>
+                  <div className="input-group">
+                    <input
+                      type="text"
+                      name="token"
+                      placeholder="Enter OTP / Reset Token"
+                      value={resetData.token}
+                      onChange={handleResetChange}
+                      required
+                    />
+                  </div>
                   <div className="input-group">
                     <input
                       type="password"
-                      name="password"
-                      placeholder="Password"
-                      value={formData.password}
-                      onChange={handleChange}
+                      name="newPassword"
+                      placeholder="New Password"
+                      value={resetData.newPassword}
+                      onChange={handleResetChange}
+                      required
                     />
                   </div>
-                  {errors.password && <small>{errors.password}</small>}
-
-                  <p
-                    style={{ cursor: "pointer", fontSize: "14px" }}
-                    onClick={() => setShowForgot(true)}
-                  >
-                    Forgot Password?
-                  </p>
+                  <div className="input-group">
+                    <input
+                      type="password"
+                      name="confirmPassword"
+                      placeholder="Confirm New Password"
+                      value={resetData.confirmPassword}
+                      onChange={handleResetChange}
+                      required
+                    />
+                  </div>
 
                   <button type="submit" className="auth-btn">
-                    Login as {selectedRole}
+                    Reset Password
                   </button>
+
+                  <p
+                    style={{
+                      marginTop: "10px",
+                      cursor: "pointer",
+                      color: "#2563eb",
+                    }}
+                    onClick={() => {
+                      setOtpSent(false);
+                      setMessage({ text: "", type: "" });
+                    }}
+                  >
+                    Change Email
+                  </p>
                 </form>
+              )}
 
-                <p
-                  className="switch-role"
-                  onClick={() => setSelectedRole(null)}
-                >
-                  ← Change role
+              {message.text && (
+                <p className={message.type === "success" ? "success" : "error"}>
+                  {message.text}
                 </p>
+              )}
+            </>
+          )}
 
-                <p
-                  className="switch-role"
-                  onClick={() => navigate("/register")}
-                >
-                  Don’t have an account? <span>Create one</span>
-                </p>
-              </>
-            ) : (
-              <>
-                <h2>Forgot Password</h2>
-
-                {!fpTokenSent ? (
-                  <>
-                    <div className="input-group">
-                      <input
-                        type="email"
-                        placeholder="Enter registered email"
-                        value={fpEmail}
-                        onChange={(e) => setFpEmail(e.target.value)}
-                      />
-                    </div>
-                    <button className="auth-btn" onClick={handleSendToken}>
-                      Send Reset Token
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <div className="input-group">
-                      <input
-                        type="text"
-                        placeholder="Enter token"
-                        value={fpToken}
-                        onChange={(e) => setFpToken(e.target.value)}
-                      />
-                    </div>
-
-                    <div className="input-group">
-                      <input
-                        type="password"
-                        placeholder="Enter new password"
-                        value={fpNewPassword}
-                        onChange={(e) =>
-                          setFpNewPassword(e.target.value)
-                        }
-                      />
-                    </div>
-
-                    <button
-                      className="auth-btn"
-                      onClick={handleResetPassword}
-                    >
-                      Reset Password
-                    </button>
-                  </>
-                )}
-
-                {fpMessage && <p>{fpMessage}</p>}
-
-                <p
-                  className="switch-role"
-                  onClick={() => {
-                    setShowForgot(false);
-                    setFpTokenSent(false);
-                    setFpMessage("");
-                  }}
-                >
-                  ← Back to Login
-                </p>
-              </>
-            )}
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );

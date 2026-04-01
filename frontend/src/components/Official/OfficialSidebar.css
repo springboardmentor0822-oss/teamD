@@ -1,0 +1,33 @@
+.official-sidebar{
+  width:220px;
+  height:100vh;
+  background:#1e293b;
+  color:white;
+  padding:20px;
+}
+
+.sidebar-title{
+  font-size:20px;
+  margin-bottom:25px;
+}
+
+.sidebar-menu{
+  list-style:none;
+  padding:0;
+}
+
+.sidebar-menu li{
+  padding:12px;
+  margin-bottom:10px;
+  cursor:pointer;
+  border-radius:6px;
+}
+
+.sidebar-menu li:hover{
+  background:#334155;
+}
+
+.logout-option{
+  margin-top:30px;
+  color:#ef4444;
+}

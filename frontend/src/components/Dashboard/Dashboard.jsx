@@ -1,74 +1,79 @@
 import React, { useState, useEffect } from "react";
 import "./Dashboard.css";
 import civixLogo from "../../assets/civix-logo.jpeg";
-import { FaHome, FaFileAlt, FaPoll, FaUsers, FaChartBar, FaCog } from "react-icons/fa";
+import {
+  FaHome,
+  FaFileAlt,
+  FaPoll,
+  FaUsers,
+  FaChartBar,
+  FaCog,
+  FaClipboardCheck,
+  FaPlus,
+} from "react-icons/fa";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 
 function Dashboard() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [user, setUser] = useState(null);
+
   const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
-  const storedUser = localStorage.getItem("user");
-  const storedToken = localStorage.getItem("token");
+    const storedUser = localStorage.getItem("user");
+    const storedToken = localStorage.getItem("token");
 
-  // 🔒 If token OR user missing → redirect
-  if (!storedUser || !storedToken) {
-    navigate("/login");
-    return;
-  }
+    if (!storedUser || !storedToken) {
+      navigate("/login");
+      return;
+    }
 
-  try {
-    const parsedUser = JSON.parse(storedUser);
-    setUser(parsedUser);
-  } catch (error) {
-    navigate("/login");
-  }
-}, [navigate]);
+    try {
+      const parsedUser = JSON.parse(storedUser);
+      console.log("USER DATA:", parsedUser); // 🔍 DEBUG
+      setUser(parsedUser);
+    } catch {
+      navigate("/login");
+    }
+  }, [navigate]);
 
-  if (!user) {
-    return <div>Loading...</div>;
-  }
+  if (!user) return <div>Loading...</div>;
 
-  const initials = user.fullName
-    ? user.fullName
-        .split(" ")
-        .map((name) => name[0])
-        .join("")
-        .toUpperCase()
+  const role = user.role?.toLowerCase(); // ✅ FIX
+
+  const initials = user.name
+    ? user.name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
     : "U";
 
   const isDashboard = location.pathname === "/dashboard";
-  const isPetitions = location.pathname.startsWith("/petitions");
+  const isPetitions = location.pathname.startsWith("/dashboard/petitions");
+  const isPolls = location.pathname.includes("/dashboard/polls");
+  const isReports = location.pathname.includes("/dashboard/reports");
+  const isOfficials = location.pathname.includes("/dashboard/officials");
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
+    localStorage.clear();
     navigate("/login");
   };
 
   return (
     <div className="dashboard-wrapper">
+      {/* ===== HEADER ===== */}
       <header className="header">
-        <div className="header-left">
-          <div className="logo-section">
-            <img src={civixLogo} alt="Civix Logo" className="civix-logo-img" />
-            <h2 className="logo-text">Civix</h2>
-          </div>
-        </div>
-
-        <div className="header-center">
-          <span className={isDashboard ? "active" : ""}>Home</span>
-          <span className={isPetitions ? "active" : ""}>Petitions</span>
-          <span>Polls</span>
-          <span>Reports</span>
+        <div className="logo-section">
+          <img src={civixLogo} alt="logo" className="civix-logo-img" />
+          <h2 className="logo-text">Civix</h2>
         </div>
 
         <div className="header-right">
           <span className="dashboard-type">
-            {user.role === "official"
+            {role === "official"
               ? "Official Dashboard"
               : "Citizen Dashboard"}
           </span>
@@ -82,11 +87,12 @@ function Dashboard() {
 
           {dropdownOpen && (
             <div className="dropdown">
-              <h4>{user.fullName}</h4>
-              <p>{user.role}</p>
+              <p className="role-text">{user.role}</p>
+              <h4>{user.name}</h4>
+              <p className="email-text">{user.email}</p>
+
               <hr />
-              <button>My Profile</button>
-              <button>Settings</button>
+
               <button className="logout-btn" onClick={handleLogout}>
                 Logout
               </button>
@@ -95,9 +101,11 @@ function Dashboard() {
         </div>
       </header>
 
-      <div className="dashboard-container">
+      {/* ===== LAYOUT ===== */}
+      <div className="citizen-dashboard-container">
         <aside className="sidebar">
           <ul className="sidebar-menu">
+
             <li className={isDashboard ? "active" : ""}>
               <Link to="/dashboard">
                 <FaHome /> Dashboard
@@ -105,30 +113,109 @@ function Dashboard() {
             </li>
 
             <li className={isPetitions ? "active" : ""}>
-              <Link to="/petitions">
+              <Link to="/dashboard/petitions">
                 <FaFileAlt /> Petitions
               </Link>
             </li>
 
-            <li>
-              <FaPoll /> Polls
+            <li className={isPolls ? "active" : ""}>
+              <Link to="/dashboard/polls">
+                <FaPoll /> Polls
+              </Link>
             </li>
 
-            <li>
-              <FaUsers /> Officials
+            {/* ✅ ALWAYS SHOW OFFICIALS BUTTON */}
+            <li className={location.pathname.includes("/dashboard/officials") ? "active" : ""}>
+              <Link to="/dashboard/officials">
+                <FaUsers /> Officials Near You
+              </Link>
             </li>
 
+            <li className={isReports ? "active" : ""}>
+              <Link to="/dashboard/reports">
+                <FaChartBar /> Reports
+              </Link>
+            </li>
             <li>
-              <FaChartBar /> Reports
+              <Link to="/dashboard/help">
+                ❓ Help & Support
+              </Link>
             </li>
 
-            <li>
+            {/* SETTINGS */}
+            <li onClick={() => setSettingsOpen(!settingsOpen)}>
               <FaCog /> Settings
             </li>
+
+            {settingsOpen && (
+              <ul className="settings-submenu">
+                <li onClick={() => navigate("/dashboard/profile")}>
+                  👤 Profile
+                </li>
+              </ul>
+            )}
           </ul>
         </aside>
 
+        {/* ===== MAIN ===== */}
         <main className="main-section">
+          {isDashboard && (
+            <>
+              <div className="welcome-banner">
+                <h1>Welcome back, {user.name || "User"}!</h1>
+                <p>
+                  Submit petitions, participate in polls, and stay engaged with
+                  your city governance.
+                </p>
+
+                <button
+                  className="submit-btn"
+                  onClick={() =>
+                    navigate("/dashboard/petitions/new")
+                  }
+                >
+                  <FaPlus /> Create New Petition
+                </button>
+              </div>
+
+              <div className="card-container">
+                <div className="card">
+                  <FaFileAlt className="card-icon blue-icon" />
+                  <h3>My Petitions</h3>
+                  <p>2</p>
+                </div>
+
+                <div className="card">
+                  <FaClipboardCheck className="card-icon green-icon" />
+                  <h3>Successful</h3>
+                  <p>1</p>
+                </div>
+
+                <div className="card">
+                  <FaPoll className="card-icon purple-icon" />
+                  <h3>Polls</h3>
+                  <p>3</p>
+                </div>
+
+                <div className="card">
+                  <FaChartBar className="card-icon orange-icon" />
+                  <h3>Reports</h3>
+                  <p>5</p>
+                </div>
+
+                <div
+                  className="card"
+                  onClick={() => navigate("/dashboard/officials")}
+                  style={{ cursor: "pointer" }}
+                >
+                  <FaUsers className="card-icon blue-icon" />
+                  <h3>Officials Near You</h3>
+                  <p>Connect</p>
+                </div>
+              </div>
+            </>
+          )}
+
           <Outlet />
         </main>
       </div>
