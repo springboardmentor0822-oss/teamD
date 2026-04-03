@@ -54,8 +54,6 @@ router.get("/", async (req, res) => {
       filter.status = status;
     }
 
-    console.log("FILTER:", filter); // 🔍 debug
-
     const petitions = await Petition.find(filter)
       .populate("respondedBy", "name");
 

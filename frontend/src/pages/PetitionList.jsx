@@ -46,7 +46,7 @@ const [openResponseId, setOpenResponseId] = useState(null);
 
     const query = new URLSearchParams(activeFilters).toString();
 
-    console.log("API CALL:", query); // 🔍 debug
+
 
     const res = await fetch(
       `http://localhost:5000/api/petitions?${query}`
@@ -249,7 +249,9 @@ useEffect(() => {
   {openResponseId === p._id ? "Hide Response" : "View Response"}
 </button>
 
-{openResponseId === p._id && (
+
+              </div>
+              {openResponseId === p._id && (
   <div className="response-box">
     <h4>Official Response</h4>
 
@@ -267,7 +269,6 @@ useEffect(() => {
     )}
   </div>
 )}
-              </div>
             </div>
           );
         })}

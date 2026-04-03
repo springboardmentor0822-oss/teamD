@@ -30,7 +30,8 @@
 /* ✅ GRID: EXACTLY 3 CARDS PER ROW */
 .petition-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr); /* 🔥 fixed 3 cards */
+  grid-template-columns: repeat(3, 1fr);
+  /* 🔥 fixed 3 cards */
   gap: 20px;
 }
 
@@ -55,22 +56,27 @@
   padding: 20px;
 
   display: flex;
-  flex-direction: column; /* ✅ ensures vertical stacking */
-  gap: 10px;              /* ✅ spacing between sections */
+  flex-direction: column;
+  /* ✅ ensures vertical stacking */
+  gap: 10px;
+  /* ✅ spacing between sections */
 
-  box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
 }
 
 .petition-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 12px rgba(0,0,0,0.1);
+  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
 }
 
 /* Header */
 .petition-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  /* 🔥 better alignment */
+  margin-bottom: 8px;
+  /* 🔥 spacing added */
 }
 
 .petition-card h3 {
@@ -104,7 +110,16 @@
 .petition-description {
   color: #4b5563;
   font-size: 14px;
-  margin: 10px 0;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  /* max 3 lines */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+
+  line-height: 1.4;
+  min-height: 60px;
+  /* 🔥 FIXED HEIGHT (important) */
 }
 
 /* Signature bar */
@@ -113,8 +128,11 @@
   border-radius: 6px;
   overflow: hidden;
   height: 8px;
-  margin-bottom: 5px;
+  margin-top: 8px;
+  margin-bottom: 6px;
+  /* 🔥 space before text */
 }
+
 
 .signature-fill {
   height: 100%;
@@ -125,77 +143,51 @@
 .signature-text {
   font-size: 12px;
   color: #374151;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 /* Buttons */
 .petition-buttons {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  /* 🔥 equal 4 buttons */
   gap: 8px;
-  margin-top: 10px;
+  margin-top: auto;
 }
 
 .petition-buttons button {
-  padding: 8px 12px;
+  width: 100%;
+  /* 🔥 full equal width */
+  padding: 8px 0;
   border-radius: 6px;
-  font-size: 14px;
+  font-size: 13px;
   border: none;
   cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
 }
 
 .petition-buttons button:disabled {
-  background-color: #9ca3af;
+  background-color: #f3f4f6 !important;
+  color: #9ca3af !important;
+  border: 1px solid #e5e7eb;
   cursor: not-allowed;
 }
 
 .petition-buttons button:not(:disabled) {
-  background-color: #3b82f6;
-  color: #fff;
+  background-color: #e0ecff;
+  /* 🔥 light blue */
+  color: #1e40af;
+  /* dark text */
+  border: 1px solid #bfdbfe;
+  /* soft border */
 }
 
-/* Response button */
-.response-btn {
-  background: #2563EB;
-  color: white;
-  border: none;
-  padding: 8px 12px;
-  border-radius: 6px;
-  cursor: pointer;
+.petition-buttons button:hover:not(:disabled) {
+  background-color: #dbeafe;
+  /* slightly darker on hover */
 }
 
-.response-btn:hover {
-  background: #1e40af;
-}
-
-/* Response box */
-.response-box {
-  width: 100%;              /* ✅ full width inside card */
-  margin-top: 10px;
-  padding: 12px;
-
-  background-color: #f8fafc;
-  border-left: 4px solid #2563eb;
-  border-radius: 8px;
-
-  box-sizing: border-box;   /* ✅ prevents overflow */
-}
-
-.response-box p {
-  margin: 5px 0;
-  color: #1e3a8a;
-}
-
-.no-response {
-  color: #6b7280;
-  font-style: italic;
-}
-
-.response-box small {
-  display: block;
-  font-size: 12px;
-  margin-top: 3px;
-}
 
 /* Animation */
 @keyframes fadeIn {
@@ -203,22 +195,124 @@
     opacity: 0;
     transform: translateY(-5px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
+
 /* ✅ APPROVED (Green - clear readable) */
 .status-approved {
-  background-color: #22c55e;   /* green */
-  color: #ffffff;              /* white text */
+  background-color: #22c55e;
+  /* green */
+  color: #ffffff;
+  /* white text */
   font-weight: 600;
 }
 
 /* ✅ REJECTED (Red - strong contrast) */
 .status-rejected {
-  background-color: #ef4444;   /* red */
-  color: #ffffff;              /* white text */
+  background-color: #ef4444;
+  /* red */
+  color: #ffffff;
+  /* white text */
   font-weight: 600;
 }
 
+.petition-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  /* 🔥 distributes content properly */
+  height: 100%;
+}
+
+/* View Details */
+.petition-buttons button:nth-child(1) {
+  background-color: #eef2ff;
+  color: #4338ca;
+}
+
+.petition-buttons button:nth-child(1):hover {
+  background-color: #c7d2fe;
+}
+
+/* Sign Petition */
+.petition-buttons button:nth-child(2) {
+  background-color: #ecfdf5;
+  color: #047857;
+}
+
+.petition-buttons button:nth-child(2):hover:not(:disabled) {
+  background-color: #bbf7d0;
+}
+
+/* Edit */
+.edit-btn {
+  background-color: #fef3c7 !important;
+  color: #92400e !important;
+}
+
+.edit-btn:hover {
+  background-color: #fde68a !important;
+}
+
+/* View Response */
+.response-btn {
+  background-color: #f3e8ff !important;
+  color: #6b21a8 !important;
+}
+
+.response-btn:hover {
+  background-color: #e9d5ff !important;
+}
+
+.petition-buttons button {
+  transition: all 0.2s ease;
+}
+
+/* 🔥 Hover effect */
+.petition-buttons button:hover:not(:disabled) {
+  filter: brightness(0.9);
+  /* slightly darker */
+  transform: translateY(-1px);
+}
+.response-box {
+  width: 100%;
+  margin-top: 14px;
+  padding: 16px;
+
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-left: 5px solid #2563eb;
+
+  border-radius: 10px;
+
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+
+  transition: all 0.25s ease;
+}
+
+/* Title */
+.response-box h4 {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e40af;
+}
+
+/* Text */
+.response-text {
+  font-size: 14px;
+  color: #374151;
+  line-height: 1.6;
+}
+
+/* Meta */
+.response-meta {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #6b7280;
+}
